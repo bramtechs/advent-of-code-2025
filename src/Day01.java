@@ -10,6 +10,7 @@ public class Day01 {
             Scanner scanner = new Scanner(Objects.requireNonNull(stream));
 
             int countedZero = 0;
+            int passedZero = 0;
             int dial = 50;
             while ((scanner.hasNextLine())) {
                 String line = scanner.nextLine();
@@ -18,32 +19,45 @@ public class Day01 {
                 }
                 char direction = line.charAt(0);
                 int amount = Integer.parseInt(line.substring(1));
-                dial = moveDial(direction, dial, amount);
+
+                DialResults results = moveDial(direction, dial, amount);
+                dial = results.newDialPos;
+                passedZero += results.passedZero;
+
                 if (dial == 0) {
                     countedZero++;
                 }
             }
 
             System.out.println("1A: The password to the door is: " + countedZero);
+            System.out.println("1B: The password to the door is: " + passedZero);
         }
     }
 
-    private static int moveDial(char direction, int dial, int amount) {
+    record DialResults(int newDialPos, int passedZero) {
+    }
+
+    private static DialResults moveDial(char direction, int dial, int amount) {
+        int hits;
+        int newDial;
+
         if (direction == 'L') {
-            dial -= amount;
-            while (dial < 0) {
-                dial += 100;
-            }
+            int offset = dial;
+            hits = amount <= offset ? 0 : 1 + (amount - offset - 1) / 100;
+            newDial = dial - amount;
+            newDial %= 100;
+            if (newDial < 0) newDial += 100;
         } else if (direction == 'R') {
-            dial += amount;
-            while (dial > 99) {
-                dial -= 100;
-            }
+            int offset = (100 - dial) % 100;
+            hits = amount <= offset ? 0 : 1 + (amount - offset - 1) / 100;
+            newDial = dial + amount;
+            newDial %= 100;
+            if (newDial < 0) newDial += 100;
         } else {
             throw new IllegalArgumentException("Unexpected dial direction");
         }
 
-        return dial;
+        return new DialResults(newDial, hits);
     }
 
 }
